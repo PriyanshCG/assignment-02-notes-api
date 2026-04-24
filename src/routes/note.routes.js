@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
+const { createNote } = require("../controllers/note.controller");
 
-// We will add routes here
+router.post("/", createNote);
 
 module.exports = router;
