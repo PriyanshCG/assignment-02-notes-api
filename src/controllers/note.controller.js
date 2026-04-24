@@ -276,34 +276,43 @@ exports.deleteBulkNotes = async (req, res) => {
         });
     }
 };
-message: "Invalid category. Allowed: work, personal, study",
-    data: null
+
+exports.getNotesByCategory = async (req, res) => {
+    try {
+        const { category } = req.params;
+        const allowed = ["work", "personal", "study"];
+
+        if (!allowed.includes(category)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid category. Allowed: work, personal, study",
+                data: null
             });
         }
 
-const notes = await Note.find({ category });
+        const notes = await Note.find({ category });
 
-if (notes.length === 0) {
-    return res.status(404).json({
-        success: false,
-        message: `No notes found for category: ${category}`,
-        data: null
-    });
-}
+        if (notes.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: `No notes found for category: ${category}`,
+                data: null
+            });
+        }
 
-return res.status(200).json({
-    success: true,
-    message: `Notes fetched for category: ${category}`,
-    count: notes.length,
-    data: notes
-});
+        return res.status(200).json({
+            success: true,
+            message: `Notes fetched for category: ${category}`,
+            count: notes.length,
+            data: notes
+        });
     } catch (error) {
-    return res.status(500).json({
-        success: false,
-        message: error.message || "Server Error",
-        data: null
-    });
-}
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Server Error",
+            data: null
+        });
+    }
 };
 
 exports.getNotesByStatus = async (req, res) => {
@@ -326,6 +335,42 @@ exports.getNotesByStatus = async (req, res) => {
             message: "Fetched all pinned notes",
             count: notes.length,
             data: notes
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Server Error",
+            data: null
+        });
+    }
+};
+
+exports.getNoteSummary = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note ID",
+                data: null
+            });
+        }
+
+        const note = await Note.findById(id).select("title category isPinned createdAt");
+
+        if (!note) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found",
+                data: null
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Note summary fetched successfully",
+            data: note
         });
     } catch (error) {
         return res.status(500).json({
