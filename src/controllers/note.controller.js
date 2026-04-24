@@ -276,33 +276,54 @@ exports.deleteBulkNotes = async (req, res) => {
         });
     }
 };
+message: "Invalid category. Allowed: work, personal, study",
+    data: null
+            });
+        }
 
-exports.getNotesByCategory = async (req, res) => {
+const notes = await Note.find({ category });
+
+if (notes.length === 0) {
+    return res.status(404).json({
+        success: false,
+        message: `No notes found for category: ${category}`,
+        data: null
+    });
+}
+
+return res.status(200).json({
+    success: true,
+    message: `Notes fetched for category: ${category}`,
+    count: notes.length,
+    data: notes
+});
+    } catch (error) {
+    return res.status(500).json({
+        success: false,
+        message: error.message || "Server Error",
+        data: null
+    });
+}
+};
+
+exports.getNotesByStatus = async (req, res) => {
     try {
-        const { category } = req.params;
-        const allowed = ["work", "personal", "study"];
+        const { isPinned } = req.params;
 
-        if (!allowed.includes(category)) {
+        if (isPinned !== "true" && isPinned !== "false") {
             return res.status(400).json({
                 success: false,
-                message: "Invalid category. Allowed: work, personal, study",
+                message: "isPinned must be true or false",
                 data: null
             });
         }
 
-        const notes = await Note.find({ category });
-
-        if (notes.length === 0) {
-            return res.status(404).json({
-                success: false,
-                message: `No notes found for category: ${category}`,
-                data: null
-            });
-        }
+        const pinned = isPinned === "true";
+        const notes = await Note.find({ isPinned: pinned });
 
         return res.status(200).json({
             success: true,
-            message: `Notes fetched for category: ${category}`,
+            message: "Fetched all pinned notes",
             count: notes.length,
             data: notes
         });

@@ -3,7 +3,7 @@ const router = express.Router();
 const {
     createNote, createBulkNotes, getAllNotes,
     getNoteById, replaceNote, updateNote, deleteNote,
-    deleteBulkNotes, getNotesByCategory
+    deleteBulkNotes, getNotesByCategory, getNotesByStatus
 } = require("../controllers/note.controller");
 
 // CRUD bulk routes first
@@ -12,6 +12,7 @@ router.delete("/bulk", deleteBulkNotes);
 
 // Route param sections
 router.get("/category/:category", getNotesByCategory);
+router.get("/status/:isPinned", getNotesByStatus);
 
 // CRUD single-item routes
 router.post("/", createNote);
