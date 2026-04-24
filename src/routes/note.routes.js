@@ -5,7 +5,7 @@ const {
     getNoteById, replaceNote, updateNote, deleteNote,
     deleteBulkNotes, getNotesByCategory, getNotesByStatus,
     getNoteSummary, filterNotes, getPinnedNotes, filterByCategory,
-    filterByDateRange
+    filterByDateRange, paginateNotes
 } = require("../controllers/note.controller");
 
 // CRUD bulk routes first
@@ -21,6 +21,9 @@ router.get("/filter", filterNotes);
 router.get("/filter/pinned", getPinnedNotes);
 router.get("/filter/category", filterByCategory);
 router.get("/filter/date-range", filterByDateRange);
+
+// Pagination
+router.get("/paginate", paginateNotes);
 
 // CRUD single-item routes LAST
 router.post("/", createNote);
