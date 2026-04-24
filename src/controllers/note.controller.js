@@ -126,7 +126,7 @@ exports.replaceNote = async (req, res) => {
         const note = await Note.findByIdAndUpdate(
             id,
             req.body,
-            { new: true, overwrite: true, runValidators: true }
+            { returnDocument: 'after', overwrite: true, runValidators: true }
         );
 
         if (!note) {
@@ -181,7 +181,7 @@ exports.updateNote = async (req, res) => {
         const note = await Note.findByIdAndUpdate(
             id,
             req.body,
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!note) {
